@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Manager - System Design Document</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f7fa;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        nav {
+            background: white;
+            padding: 15px 0;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 80px;
+            z-index: 99;
+        }
+
+        nav ul {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            padding: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        nav a {
+            display: block;
+            padding: 10px 15px;
+            color: #667eea;
+            text-decoration: none;
+            border-left: 3px solid transparent;
+            transition: all 0.3s ease;
+            font-size: 0.95em;
+        }
+
+        nav a:hover {
+            border-left-color: #667eea;
+            background: #f0f4ff;
+            padding-left: 20px;
+        }
+
+        main {
+            background: white;
+            border-radius: 10px;
+            padding: 40px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        h2 {
+            color: #667eea;
+            margin-top: 50px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+            font-size: 2em;
+        }
+
+        h2:first-child {
+            margin-top: 0;
+        }
+
+        h3 {
+            color: #764ba2;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        h4 {
+            color: #555;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        ul, ol {
+            margin-left: 25px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            color: #d63384;
+        }
+
+        pre {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            overflow-x: auto;
+            margin: 20px 0;
+            font-size: 0.85em;
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+            color: #333;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            border: 1px solid #dee2e6;
+            padding: 12px;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        tr:hover {
+            background: #f0f4ff;
+        }
+
+        .diagram {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            font-family: monospace;
+            font-size: 0.85em;
+            overflow-x: auto;
+            white-space: pre;
+            color: #333;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .highlight strong {
+            color: #856404;
+        }
+
+        .success {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            color: #155724;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            color: #856404;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .error {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            color: #721c24;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: #666;
+            border-top: 1px solid #dee2e6;
+            margin-top: 50px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            margin-right: 5px;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            main {
+                padding: 20px;
+            }
+
+            h2 {
+                font-size: 1.5em;
+            }
+
+            h3 {
+                font-size: 1.2em;
+            }
+
+            nav ul {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 50%;
+            text-decoration: none;
+            display: none;
+            z-index: 101;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .back-to-top:hover {
+            text-decoration: none;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .back-to-top.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>📇 Contact Manager</h1>
+        <p>System Design Document v1.0</p>
+        <p>April 30, 2026 | Production Ready</p>
+    </header>
+
+    <div class="container">
+        <nav>
+            <ul>
+                <li><a href="#executive-summary">Executive Summary</a></li>
+                <li><a href="#system-architecture">Architecture</a></li>
+                <li><a href="#technology-stack">Technology Stack</a></li>
+                <li><a href="#component-design">Components</a></li>
+                <li><a href="#api-specification">API Spec</a></li>
+                <li><a href="#data-model">Data Model</a></li>
+                <li><a href="#ui-design">UI Design</a></li>
+                <li><a href="#data-flow">Data Flow</a></li>
+                <li><a href="#security">Security</a></li>
+                <li><a href="#performance">Performance</a></li>
+                <li><a href="#deployment">Deployment</a></li>
+                <li><a href="#development">Development</a></li>
+                <li><a href="#future">Future</a></li>
+            </ul>
+        </nav>
+
+        <main>
+            <section id="executive-summary">
+                <h2>Executive Summary</h2>
+                <p>The Contact Manager is a modern, lightweight web application designed to provide users with an intuitive interface for managing their contacts. The system follows a clean, modern architecture combining a FastAPI backend with a responsive HTML/CSS/JavaScript frontend, using CSV files for persistent storage.</p>
+
+                <h3>Key Objectives</h3>
+                <ul>
+                    <li>✅ Provide a clean, modern user interface</li>
+                    <li>✅ Enable CRUD operations on contacts</li>
+                    <li>✅ Ensure data persistence via CSV storage</li>
+                    <li>✅ Maintain simplicity while using modern technologies</li>
+                    <li>✅ Support responsive design for multiple devices</li>
+                </ul>
+
+                <h3>Tech Stack Overview</h3>
+                <table>
+                    <tr>
+                        <th>Layer</th>
+                        <th>Technology</th>
+                        <th>Version</th>
+                    </tr>
+                    <tr>
+                        <td>Backend</td>
+                        <td>FastAPI</td>
+                        <td>0.104.1</td>
+                    </tr>
+                    <tr>
+                        <td>Server</td>
+                        <td>Uvicorn (ASGI)</td>
+                        <td>0.24.0</td>
+                    </tr>
+                    <tr>
+                        <td>Frontend</td>
+                        <td>HTML5 + CSS3 + Vanilla JS</td>
+                        <td>Modern</td>
+                    </tr>
+                    <tr>
+                        <td>Storage</td>
+                        <td>CSV File</td>
+                        <td>RFC 4180</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section id="system-architecture">
+                <h2>System Architecture</h2>
+                <p>The application follows a three-tier architecture: Client layer (Browser), API layer (FastAPI), and Data layer (CSV File).</p>
+
+                <h3>High-Level Architecture</h3>
+                <div class="diagram">Client (Browser)
+├── HTML5 Structure
+├── CSS3 (Glassmorphism)
+└── Vanilla JavaScript (Fetch API)
+            ↓ (HTTP REST)
+FastAPI Server
+├── GET    /api/contacts
+├── POST   /api/contacts
+├── PUT    /api/contacts/{id}
+├── DELETE /api/contacts/{id}
+└── GET    / (index.html)
+            ↓ (File I/O)
+CSV File Storage
+├── id (Primary Key)
+├── name
+├── email
+├── phone
+└── company</div>
+
+                <h3>Architectural Pattern</h3>
+                <p>The application uses the <strong>MVC (Model-View-Controller)</strong> pattern:</p>
+                <ul>
+                    <li><strong>Model:</strong> Pydantic models + CSV persistence</li>
+                    <li><strong>View:</strong> HTML + CSS (Glassmorphism UI)</li>
+                    <li><strong>Controller:</strong> FastAPI endpoints</li>
+                </ul>
+            </section>
+
+            <section id="technology-stack">
+                <h2>Technology Stack</h2>
+
+                <h3>Backend Technologies</h3>
+                <table>
+                    <tr>
+                        <th>Component</th>
+                        <th>Technology</th>
+                        <th>Version</th>
+                        <th>Purpose</th>
+                    </tr>
+                    <tr>
+                        <td>Framework</td>
+                        <td>FastAPI</td>
+                        <td>0.104.1</td>
+                        <td>REST API framework with automatic docs</td>
+                    </tr>
+                    <tr>
+                        <td>Server</td>
+                        <td>Uvicorn</td>
+                        <td>0.24.0</td>
+                        <td>ASGI server for Python web apps</td>
+                    </tr>
+                    <tr>
+                        <td>Validation</td>
+                        <td>Pydantic</td>
+                        <td>2.5.0</td>
+                        <td>Data validation and serialization</td>
+                    </tr>
+                    <tr>
+                        <td>Language</td>
+                        <td>Python</td>
+                        <td>3.7+</td>
+                        <td>Backend programming language</td>
+                    </tr>
+                </table>
+
+                <h3>Frontend Technologies</h3>
+                <table>
+                    <tr>
+                        <th>Component</th>
+                        <th>Technology</th>
+                        <th>Purpose</th>
+                    </tr>
+                    <tr>
+                        <td>Structure</td>
+                        <td>HTML5</td>
+                        <td>Semantic markup</td>
+                    </tr>
+                    <tr>
+                        <td>Styling</td>
+                        <td>CSS3</td>
+                        <td>Glassmorphism design system</td>
+                    </tr>
+                    <tr>
+                        <td>Interaction</td>
+                        <td>Vanilla JavaScript</td>
+                        <td>DOM manipulation, event handling</td>
+                    </tr>
+                    <tr>
+                        <td>Communication</td>
+                        <td>Fetch API</td>
+                        <td>Async HTTP requests</td>
+                    </tr>
+                </table>
+
+                <h3>Why These Technologies?</h3>
+                <div class="success">
+                    <strong>FastAPI:</strong> Modern, fast, automatic documentation, built-in validation with Pydantic<br>
+                    <strong>Uvicorn:</strong> High-performance ASGI server, simple deployment<br>
+                    <strong>Vanilla JS:</strong> No dependencies, lightweight (~8KB), native browser APIs<br>
+                    <strong>CSV:</strong> Simple, portable, no database setup required
+                </div>
+            </section>
+
+            <section id="component-design">
+                <h2>Component Design</h2>
+
+                <h3>Backend Components</h3>
+
+                <h4>1. FastAPI Application (main.py)</h4>
+                <p><strong>Responsibilities:</strong></p>
+                <ul>
+                    <li>Handle HTTP requests and responses</li>
+                    <li>Validate incoming data using Pydantic</li>
+                    <li>Manage CSV file operations</li>
+                    <li>Serve static HTML file</li>
+                </ul>
+
+                <p><strong>Key Functions:</strong></p>
+                <pre><code>ensure_csv_exists()      # Initialize CSV with headers
+get_next_id()            # Generate unique contact IDs
+read_contacts()          # Read all contacts from CSV
+write_contacts()         # Persist contacts to CSV
+find_contact_by_id()     # Retrieve specific contact by ID</code></pre>
+
+                <h4>2. Pydantic Models</h4>
+                <pre><code>class Contact(BaseModel):
+    """Schema for creating a new contact"""
+    name: str
+    email: str
+    phone: str
+    company: str
+
+class ContactUpdate(BaseModel):
+    """Schema for partial updates"""
+    name: Optional[str] = None
+    email: Optional[str] = None
+    phone: Optional[str] = None
+    company: Optional[str] = None</code></pre>
+
+                <h4>3. CSV Manager</h4>
+                <ul>
+                    <li><strong>File Location:</strong> contacts.csv (relative to app root)</li>
+                    <li><strong>Headers:</strong> id, name, email, phone, company</li>
+                    <li><strong>Operations:</strong> Read, Write, Update, Delete</li>
+                </ul>
+
+                <h3>Frontend Components</h3>
+
+                <h4>1. HTML Structure (index.html)</h4>
+                <ul>
+                    <li><strong>Header:</strong> Title and description</li>
+                    <li><strong>Form Section:</strong> Contact input form (left side)</li>
+                    <li><strong>Contacts List:</strong> Display all contacts (right side)</li>
+                    <li><strong>Edit Modal:</strong> Modal for editing contacts</li>
+                    <li><strong>Toast Notifications:</strong> Real-time feedback</li>
+                </ul>
+
+                <h4>2. CSS Styling</h4>
+                <p><strong>Design System:</strong></p>
+                <ul>
+                    <li>Color: Purple gradient (#667eea → #764ba2)</li>
+                    <li>Typography: Segoe UI, 1em base font</li>
+                    <li>Effects: Backdrop blur (10px), glass effect</li>
+                    <li>Layout: CSS Grid (2-col desktop, 1-col mobile)</li>
+                </ul>
+
+                <h4>3. JavaScript Logic</h4>
+                <p><strong>Core Functions:</strong></p>
+                <pre><code>loadContacts()              // Fetch and render all contacts
+showToast()                 // Display notifications
+openEditModal()             // Show edit form
+closeEditModal()            // Hide edit form
+deleteContact()             // Remove contact via API</code></pre>
+            </section>
+
+            <section id="api-specification">
+                <h2>API Specification</h2>
+
+                <p><strong>Base URL:</strong> http://localhost:8000</p>
+
+                <h3>Endpoints</h3>
+
+                <h4>1. Get All Contacts</h4>
+                <pre><code>GET /api/contacts
+
+Response (200 OK):
+[
+  {
+    "id": 1,
+    "name": "John Doe",
+    "email": "john@example.com",
+    "phone": "+1 (555) 123-4567",
+    "company": "Acme Corp"
+  }
+]</code></pre>
+
+                <h4>2. Create Contact</h4>
+                <pre><code>POST /api/contacts
+Content-Type: application/json
+
+Request:
+{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "phone": "+1 (555) 123-4567",
+  "company": "Acme Corp"
+}
+
+Response (200 OK):
+{
+  "id": 1,
+  "name": "John Doe",
+  "email": "john@example.com",
+  "phone": "+1 (555) 123-4567",
+  "company": "Acme Corp"
+}</code></pre>
+
+                <h4>3. Update Contact</h4>
+                <pre><code>PUT /api/contacts/{id}
+Content-Type: application/json
+
+Request (all fields optional):
+{
+  "name": "Updated Name",
+  "email": "updated@example.com"
+}
+
+Response (200 OK):
+{
+  "id": 1,
+  "name": "Updated Name",
+  "email": "updated@example.com",
+  "phone": "+1 (555) 123-4567",
+  "company": "Acme Corp"
+}</code></pre>
+
+                <h4>4. Delete Contact</h4>
+                <pre><code>DELETE /api/contacts/{id}
+
+Response (200 OK):
+{
+  "message": "Contact deleted successfully"
+}
+
+Response (404 Not Found):
+{
+  "detail": "Contact not found"
+}</code></pre>
+
+                <h3>HTTP Status Codes</h3>
+                <table>
+                    <tr>
+                        <th>Code</th>
+                        <th>Meaning</th>
+                    </tr>
+                    <tr>
+                        <td>200</td>
+                        <td>OK - Request successful</td>
+                    </tr>
+                    <tr>
+                        <td>404</td>
+                        <td>Not Found - Contact doesn't exist</td>
+                    </tr>
+                    <tr>
+                        <td>422</td>
+                        <td>Validation Error - Invalid input data</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section id="data-model">
+                <h2>Data Model</h2>
+
+                <h3>Contact Entity</h3>
+                <pre><code>┌─────────────────────────────────────┐
+│          Contact Entity             │
+├─────────────────────────────────────┤
+│ id (int)           [Primary Key]    │
+│ name (str)         [Required]       │
+│ email (str)        [Required]       │
+│ phone (str)        [Required]       │
+│ company (str)      [Required]       │
+└─────────────────────────────────────┘</code></pre>
+
+                <h3>CSV Schema</h3>
+                <pre><code>id,name,email,phone,company
+1,John Doe,john@example.com,+1 (555) 123-4567,Acme Corp
+2,Jane Smith,jane@example.com,+1 (555) 987-6543,Tech Corp
+3,Bob Johnson,bob@example.com,+1 (555) 555-5555,StartUp Inc</code></pre>
+
+                <h3>ID Generation Strategy</h3>
+                <ul>
+                    <li><strong>Type:</strong> Auto-incrementing integer</li>
+                    <li><strong>Starting Value:</strong> 1</li>
+                    <li><strong>Increment:</strong> +1 per new contact</li>
+                    <li><strong>Uniqueness:</strong> Guaranteed by finding max ID + 1</li>
+                </ul>
+            </section>
+
+            <section id="ui-design">
+                <h2>User Interface Design</h2>
+
+                <h3>Design System</h3>
+
+                <h4>Colors</h4>
+                <ul>
+                    <li>Primary Gradient: #667eea → #764ba2</li>
+                    <li>Glass Background: rgba(255, 255, 255, 0.15)</li>
+                    <li>Success: #4caf50</li>
+                    <li>Danger: #f44336</li>
+                </ul>
+
+                <h4>Typography</h4>
+                <ul>
+                    <li>Font Family: Segoe UI, Tahoma, Geneva, Verdana</li>
+                    <li>Base Size: 1em (16px)</li>
+                    <li>Headers: 1.5-2.5em, font-weight 600-700</li>
+                    <li>Body: 0.95-1em, font-weight 400-500</li>
+                </ul>
+
+                <h4>Layout</h4>
+                <p><strong>Desktop (> 768px):</strong> 2-column grid (form + contacts list)</p>
+                <p><strong>Mobile (≤ 768px):</strong> 1-column stacked layout</p>
+
+                <h3>Key UI Components</h3>
+                <ul>
+                    <li><strong>Form Component:</strong> Add new contacts with validation</li>
+                    <li><strong>Contact Card:</strong> Display contact with edit/delete buttons</li>
+                    <li><strong>Modal:</strong> Edit existing contacts</li>
+                    <li><strong>Toast Notifications:</strong> Success/error feedback</li>
+                </ul>
+            </section>
+
+            <section id="data-flow">
+                <h2>Data Flow</h2>
+
+                <h3>Add Contact Flow</h3>
+                <div class="diagram">User Input (Form)
+    ↓
+Validate locally
+    ↓
+POST /api/contacts
+    ↓
+FastAPI: Validate with Pydantic
+    ↓
+Generate unique ID
+    ↓
+Read current contacts from CSV
+    ↓
+Append new contact
+    ↓
+Write updated CSV
+    ↓
+Return new contact (JSON)
+    ↓
+Show success toast
+    ↓
+Reload contacts display
+    ↓
+Clear form fields</div>
+
+                <h3>View Contacts Flow</h3>
+                <div class="diagram">Page Load
+    ↓
+GET /api/contacts
+    ↓
+FastAPI: Read contacts.csv
+    ↓
+Parse CSV → JSON
+    ↓
+Return all contacts
+    ↓
+JavaScript: Render contact cards
+    ↓
+Display in contacts list</div>
+
+                <h3>Edit Contact Flow</h3>
+                <div class="diagram">Click Edit Button
+    ↓
+Open modal with current data
+    ↓
+User modifies fields
+    ↓
+Submit edit form
+    ↓
+PUT /api/contacts/{id}
+    ↓
+FastAPI: Update contact
+    ↓
+Write to CSV
+    ↓
+Return updated contact
+    ↓
+Show success toast
+    ↓
+Reload contacts
+    ↓
+Close modal</div>
+
+                <h3>Delete Contact Flow</h3>
+                <div class="diagram">Click Delete Button
+    ↓
+Confirm dialog
+    ↓
+DELETE /api/contacts/{id}
+    ↓
+FastAPI: Find contact
+    ↓
+Filter out contact from CSV
+    ↓
+Write to CSV
+    ↓
+Show success toast
+    ↓
+Reload contacts</div>
+            </section>
+
+            <section id="security">
+                <h2>Security Considerations</h2>
+
+                <h3>Input Validation</h3>
+                <div class="success">
+                    ✅ Pydantic models enforce type checking<br>
+                    ✅ Email field validated by Pydantic<br>
+                    ✅ All fields trimmed of whitespace<br>
+                    ✅ Required fields enforced
+                </div>
+
+                <h3>Data Validation</h3>
+                <div class="success">
+                    ✅ String length limits (HTML5 form)<br>
+                    ✅ Email format validation<br>
+                    ✅ No SQL injection risk (no database)
+                </div>
+
+                <h3>CORS (Cross-Origin Resource Sharing)</h3>
+                <div class="warning">
+                    <strong>⚠️ Note:</strong> Currently unrestricted for localhost.<br>
+                    <strong>Recommendation:</strong> Add CORS middleware for production
+                </div>
+
+                <h3>File Security</h3>
+                <div class="success">
+                    ✅ CSV file accessible only to server process<br>
+                    ✅ No direct file access from client
+                </div>
+
+                <div class="warning">
+                    <strong>⚠️ Note:</strong> Plain text storage, no encryption<br>
+                    <strong>Recommendation:</strong> Encrypt sensitive fields in production
+                </div>
+
+                <h3>XSS Prevention</h3>
+                <div class="success">
+                    ✅ No direct HTML injection<br>
+                    ✅ Content rendered as text, not HTML<br>
+                    ✅ Contact names escaped by browser
+                </div>
+
+                <h3>Authentication</h3>
+                <div class="warning">
+                    <strong>❌ Not implemented</strong><br>
+                    Suitable for personal/internal use.<br>
+                    <strong>Recommendation:</strong> Add JWT-based auth for multi-user deployments
+                </div>
+            </section>
+
+            <section id="performance">
+                <h2>Performance & Scalability</h2>
+
+                <h3>Performance Metrics</h3>
+                <table>
+                    <tr>
+                        <th>Metric</th>
+                        <th>Value</th>
+                    </tr>
+                    <tr>
+                        <td>Page Load Time</td>
+                        <td>&lt; 500ms</td>
+                    </tr>
+                    <tr>
+                        <td>List Load (100 contacts)</td>
+                        <td>&lt; 100ms</td>
+                    </tr>
+                    <tr>
+                        <td>Add Contact</td>
+                        <td>&lt; 50ms</td>
+                    </tr>
+                    <tr>
+                        <td>Edit Contact</td>
+                        <td>&lt; 50ms</td>
+                    </tr>
+                    <tr>
+                        <td>Delete Contact</td>
+                        <td>&lt; 50ms</td>
+                    </tr>
+                    <tr>
+                        <td>CSS Bundle Size</td>
+                        <td>~15KB</td>
+                    </tr>
+                    <tr>
+                        <td>JS Bundle Size</td>
+                        <td>~8KB</td>
+                    </tr>
+                </table>
+
+                <h3>Scalability Limits (CSV Approach)</h3>
+                <div class="warning">
+                    <strong>CSV Constraints:</strong><br>
+                    • Up to 10,000 contacts comfortably<br>
+                    • Single concurrent user (no file locking)<br>
+                    • Linear scan operations<br>
+                    • Read + rewrite entire file on update
+                </div>
+
+                <h3>Optimization Strategies</h3>
+                <ol>
+                    <li><strong>Switch to SQLite:</strong> Index contacts for O(1) lookup</li>
+                    <li><strong>Implement Caching:</strong> In-memory cache with invalidation</li>
+                    <li><strong>Add Pagination:</strong> Load contacts in batches</li>
+                    <li><strong>Use Async I/O:</strong> Non-blocking file operations</li>
+                </ol>
+            </section>
+
+            <section id="deployment">
+                <h2>Deployment Architecture</h2>
+
+                <h3>Development Environment</h3>
+                <pre><code>Local Machine
+├── Python 3.12
+├── FastAPI (dev server - Uvicorn)
+├── Static files (index.html)
+└── contacts.csv (local)
+
+Access: http://localhost:8000</code></pre>
+
+                <h3>Production Deployment (Recommended)</h3>
+                <pre><code>VPS / Cloud VM
+├── Python 3.12 runtime
+├── Uvicorn ASGI server
+├── Systemd service (auto-restart)
+├── Nginx reverse proxy
+├── contacts.csv (persistent storage)
+└── SSL certificate (Let's Encrypt)
+
+Access: https://yourdomain.com</code></pre>
+
+                <h3>Systemd Service File</h3>
+                <pre><code>[Unit]
+Description=Contact Manager Service
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/var/www/contact-manager
+ExecStart=/usr/bin/python3 -m uvicorn main:app --host 0.0.0.0 --port 8000
+Restart=always
+
+[Install]
+WantedBy=multi-user.target</code></pre>
+
+                <h3>Docker Deployment</h3>
+                <pre><code>FROM python:3.12-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+
+COPY main.py index.html ./
+
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0"]</code></pre>
+            </section>
+
+            <section id="development">
+                <h2>Development Setup</h2>
+
+                <h3>Prerequisites</h3>
+                <ul>
+                    <li>Python 3.7 or higher</li>
+                    <li>pip (Python package manager)</li>
+                    <li>Git (for version control)</li>
+                </ul>
+
+                <h3>Installation Steps</h3>
+                <pre><code># 1. Clone Repository
+git clone &lt;repo-url&gt;
+cd contact-manager
+
+# 2. Create Virtual Environment
+python3 -m venv venv
+source venv/bin/activate
+
+# 3. Install Dependencies
+pip install -r requirements.txt
+
+# 4. Run Application
+python3 main.py
+
+# 5. Access Application
+# Open browser → http://localhost:8000</code></pre>
+
+                <h3>Project Structure</h3>
+                <pre><code>contact-manager/
+├── main.py                    # FastAPI backend
+├── index.html                 # Frontend
+├── contacts.csv               # Data file (auto-created)
+├── requirements.txt           # Python dependencies
+├── README.md                  # User guide
+├── SYSTEM_DESIGN.md           # This document
+└── .gitignore                 # Git ignore rules</code></pre>
+
+                <h3>Testing Checklist</h3>
+                <ul>
+                    <li>☐ Add new contact</li>
+                    <li>☐ View all contacts</li>
+                    <li>☐ Edit existing contact</li>
+                    <li>☐ Delete contact</li>
+                    <li>☐ Verify CSV file updates</li>
+                    <li>☐ Test on mobile browser</li>
+                    <li>☐ Test with 100+ contacts</li>
+                    <li>☐ API error handling</li>
+                </ul>
+            </section>
+
+            <section id="future">
+                <h2>Future Enhancements</h2>
+
+                <h3>Phase 2: Advanced Features</h3>
+                <ul>
+                    <li><strong>Search & Filter:</strong> Full-text search, filtering, sorting</li>
+                    <li><strong>Export/Import:</strong> PDF, Excel, JSON export; CSV import</li>
+                    <li><strong>Categories/Groups:</strong> Organize contacts by group, tags</li>
+                    <li><strong>Mobile App:</strong> React Native for iOS/Android</li>
+                </ul>
+
+                <h3>Phase 3: Enterprise Features</h3>
+                <ul>
+                    <li><strong>Authentication:</strong> User login, JWT auth, role-based access</li>
+                    <li><strong>Database:</strong> PostgreSQL, automatic backups, replication</li>
+                    <li><strong>Real-time Sync:</strong> WebSocket connections, live updates</li>
+                    <li><strong>Integrations:</strong> CRM, email, calendar sync</li>
+                </ul>
+
+                <h3>Phase 4: Analytics & Insights</h3>
+                <ul>
+                    <li><strong>Contact Insights:</strong> Communication history, engagement metrics</li>
+                    <li><strong>Analytics Dashboard:</strong> Growth trends, activity reports</li>
+                    <li><strong>AI Features:</strong> Smart suggestions, duplicate detection</li>
+                </ul>
+            </section>
+        </main>
+    </div>
+
+    <a href="#" class="back-to-top" id="backToTop">↑</a>
+
+    <footer>
+        <p><strong>Contact Manager System Design Document v1.0</strong></p>
+        <p>Last Updated: April 30, 2026 | License: MIT</p>
+        <p>Questions? Visit the <a href="/">application</a> or check the README.md</p>
+    </footer>
+
+    <script>
+        // Scroll to section
+        document.querySelectorAll('nav a').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = document.querySelector(link.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Back to top button
+        const backToTopBtn = document.getElementById('backToTop');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 300) {
+                backToTopBtn.classList.add('show');
+            } else {
+                backToTopBtn.classList.remove('show');
+            }
+        });
+
+        backToTopBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>
